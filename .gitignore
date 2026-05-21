@@ -1,0 +1,95 @@
+# Dependencies
+node_modules/
+node_modules/**/*
+
+# Python
+__pycache__/
+*.py[cod]
+*$py.class
+*.pyo
+*.egg-info/
+dist/
+build/
+*.egg
+.venv/
+venv/
+env/
+.Python
+pip-log.txt
+pip-delete-this-directory.txt
+
+# Environment variables
+.env
+.env.local
+.env.*.local
+
+# IDE / Editor
+.vscode/
+.idea/
+*.swp
+*.swo
+*~
+*.sublime-project
+*.sublime-workspace
+
+# OS generated files
+.DS_Store
+.DS_Store?
+Thumbs.db
+ehthumbs.db
+Desktop.ini
+$RECYCLE.BIN/
+
+# React Native
+# Bundle
+*.jsbundle
+
+# Metro
+.metro-health-check*
+
+# Android
+UpiTracker/android/.gradle/
+UpiTracker/android/app/build/
+UpiTracker/android/build/
+UpiTracker/android/local.properties
+UpiTracker/android/*.apk
+UpiTracker/android/*.aab
+UpiTracker/android/**/*.keystore
+UpiTracker/android/app/debug.keystore
+UpiTracker/android/.externalNativeBuild/
+UpiTracker/android/.cxx/
+UpiTracker/android/captures/
+UpiTracker/android/gradle-wrapper.jar
+*.iml
+
+# iOS
+UpiTracker/ios/Pods/
+UpiTracker/ios/build/
+UpiTracker/ios/*.xcworkspace
+!UpiTracker/ios/*.xcworkspace/contents.xcworkspacedata
+UpiTracker/ios/*.xcuserdata
+UpiTracker/ios/*.xcodeproj/xcuserdata
+UpiTracker/ios/*.xcodeproj/project.xcworkspace/
+UpiTracker/ios/*.moved-aside
+UpiTracker/ios/*.pbxuser
+UpiTracker/ios/*.mode1v3
+UpiTracker/ios/*.mode2v3
+UpiTracker/ios/DerivedData/
+
+# Testing
+coverage/
+.nyc_output/
+
+# Misc
+*.log
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+
+# Build outputs
+*.tsbuildinfo
+
+# Generated reports (keep source, ignore generated)
+Auto_UPI_Expense_Tracker_Detailed_Report.docx
+Auto_UPI_Expense_Tracker_Report.docx
+generate_report.js
