@@ -4,6 +4,7 @@ import { BarChart, PieChart } from 'react-native-chart-kit';
 import { Transaction, Category } from '../types';
 import { CATEGORY_COLORS } from '../utils/categorizer';
 import { formatCurrency } from '../utils/formatters';
+import { Colors, Spacing, Radius, FontSize, FontWeight } from '../theme';
 
 interface Props {
   transactions: Transaction[];
@@ -37,8 +38,6 @@ function DailyBarChart({ transactions }: { transactions: Transaction[] }) {
     return d.toLocaleDateString('en-IN', { weekday: 'short' });
   });
 
-  const maxAmount = Math.max(...dailyTotals, 1);
-
   return (
     <View style={styles.chartContainer}>
       <Text style={styles.chartTitle}>Last 7 Days</Text>
@@ -49,20 +48,22 @@ function DailyBarChart({ transactions }: { transactions: Transaction[] }) {
             {
               data: dailyTotals,
               colors: [
-                (opacity = 1) => `rgba(162, 155, 254, ${opacity})`,
+                (opacity = 1) => `rgba(245, 158, 11, ${opacity})`,
               ],
             },
           ],
         }}
         width={screenWidth - 64}
         height={180}
+        yAxisLabel=""
+        yAxisSuffix=""
         chartConfig={{
-          backgroundColor: '#FFF',
-          backgroundGradientFrom: '#FFF',
-          backgroundGradientTo: '#FFF',
+          backgroundColor: Colors.surface,
+          backgroundGradientFrom: Colors.surface,
+          backgroundGradientTo: Colors.surface,
           decimalPlaces: 0,
-          color: () => '#6C5CE7',
-          labelColor: () => '#B2BEC3',
+          color: () => Colors.primary,
+          labelColor: () => Colors.foregroundMuted,
           barPercentage: 0.6,
           propsForLabels: { fontSize: 11 },
         }}
@@ -90,24 +91,28 @@ function CategoryPieChart({ transactions }: { transactions: Transaction[] }) {
   }
 
   const data = categories.map((cat) => categoryTotals[cat]);
-  const colors = categories.map((cat) => CATEGORY_COLORS[cat as Category] || '#C9CBCF');
+  const colors = categories.map((cat) => CATEGORY_COLORS[cat as Category] || '#94A3B8');
 
   return (
     <View style={styles.chartContainer}>
       <Text style={styles.chartTitle}>By Category</Text>
       <PieChart
-        data={{
-          labels: categories,
-          datasets: [{ data, colors }],
-        }}
+        data={categories.map((cat, i) => ({
+          name: cat,
+          population: data[i],
+          color: colors[i],
+          legendFontColor: Colors.foregroundSecondary,
+          legendFontSize: FontSize.xs,
+        }))}
         width={screenWidth - 64}
         height={180}
         chartConfig={{
-          color: () => '#2D3436',
-          labelColor: () => '#2D3436',
+          color: () => Colors.foreground,
+          labelColor: () => Colors.foreground,
         }}
-        accessor="data"
-        backgroundColor="#FFF"
+        accessor="population"
+        paddingLeft="15"
+        backgroundColor={Colors.surface}
         style={styles.chart}
       />
       <View style={styles.legendRow}>
@@ -126,36 +131,36 @@ function CategoryPieChart({ transactions }: { transactions: Transaction[] }) {
 
 const styles = StyleSheet.create({
   chartContainer: {
-    backgroundColor: '#FFF',
-    borderRadius: 12,
-    padding: 16,
-    marginBottom: 16,
+    backgroundColor: Colors.surface,
+    borderRadius: Radius.md,
+    padding: Spacing.lg,
+    marginBottom: Spacing.lg,
     shadowColor: '#000',
     shadowOffset: { width: 0, height: 1 },
-    shadowOpacity: 0.05,
-    shadowRadius: 3,
+    shadowOpacity: 0.04,
+    shadowRadius: 4,
     elevation: 2,
   },
   chartTitle: {
-    fontSize: 16,
-    fontWeight: '600',
-    color: '#2D3436',
-    marginBottom: 12,
+    fontSize: FontSize.md,
+    fontWeight: FontWeight.semibold,
+    color: Colors.foreground,
+    marginBottom: Spacing.md,
   },
   chart: {
-    borderRadius: 8,
+    borderRadius: Radius.sm,
   },
   emptyText: {
-    fontSize: 14,
-    color: '#B2BEC3',
+    fontSize: FontSize.sm,
+    color: Colors.foregroundMuted,
     textAlign: 'center',
     paddingVertical: 20,
   },
   legendRow: {
     flexDirection: 'row',
     flexWrap: 'wrap',
-    marginTop: 12,
-    gap: 12,
+    marginTop: Spacing.md,
+    gap: Spacing.md,
   },
   legendItem: {
     flexDirection: 'row',
@@ -165,10 +170,10 @@ const styles = StyleSheet.create({
     width: 8,
     height: 8,
     borderRadius: 4,
-    marginRight: 4,
+    marginRight: Spacing.xs,
   },
   legendLabel: {
-    fontSize: 11,
-    color: '#636E72',
+    fontSize: FontSize.xs,
+    color: Colors.foregroundSecondary,
   },
 });

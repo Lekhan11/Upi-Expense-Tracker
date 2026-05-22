@@ -3,14 +3,23 @@ import {
   View,
   Text,
   StyleSheet,
-  FlatList,
   TouchableOpacity,
-  RefreshControl,
-  ActivityIndicator,
   Alert,
+  ActivityIndicator,
   ScrollView,
+  RefreshControl,
 } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
+import {
+  RefreshCw,
+  TrendingUp,
+  Wallet,
+  Lightbulb,
+  Calendar,
+  ArrowUpRight,
+  Inbox,
+} from 'lucide-react-native';
+import { Colors, Spacing, Radius, FontSize, FontWeight } from '../theme';
 import { useTransactionStore } from '../store/useTransactionStore';
 import { TransactionCard } from '../components/TransactionCard';
 import { SummaryChart } from '../components/SummaryChart';
@@ -62,12 +71,10 @@ export default function HomeScreen() {
     }
   };
 
-  // Filter by active tab
   const filtered = activeTab === 'All'
     ? transactions
     : transactions.filter((t) => t.category === activeTab);
 
-  // This month's transactions
   const now = new Date();
   const monthStart = new Date(now.getFullYear(), now.getMonth(), 1).toISOString();
   const monthlyTxns = transactions.filter((t) => t.date >= monthStart);
@@ -80,53 +87,76 @@ export default function HomeScreen() {
       <ScrollView
         style={styles.scrollView}
         contentContainerStyle={styles.scrollContent}
-        refreshControl={<RefreshControl refreshing={refreshing} onRefresh={onRefresh} />}
+        refreshControl={<RefreshControl refreshing={refreshing} onRefresh={onRefresh} tintColor={Colors.primary} />}
+        showsVerticalScrollIndicator={false}
       >
-        {/* Sync button */}
+        {/* Header */}
         <View style={styles.headerRow}>
-          <Text style={styles.greeting}>UPI Tracker</Text>
+          <View>
+            <Text style={styles.greeting}>UPI Tracker</Text>
+            <Text style={styles.greetingSub}>Track your expenses</Text>
+          </View>
           <TouchableOpacity
             style={[styles.syncButton, isSyncing && styles.syncButtonActive]}
             onPress={handleSync}
             disabled={isSyncing}
+            activeOpacity={0.8}
           >
             {isSyncing ? (
-              <ActivityIndicator size="small" color="#FFF" />
+              <ActivityIndicator size="small" color={Colors.surface} />
             ) : (
-              <Text style={styles.syncButtonText}>
-                Sync{unsyncedCount > 0 ? ` (${unsyncedCount})` : ''}
-              </Text>
+              <>
+                <RefreshCw size={15} color={Colors.surface} />
+                <Text style={styles.syncButtonText}>
+                  Sync{unsyncedCount > 0 ? ` (${unsyncedCount})` : ''}
+                </Text>
+              </>
             )}
           </TouchableOpacity>
         </View>
 
         {/* Monthly total card */}
         <View style={styles.totalCard}>
-          <Text style={styles.totalLabel}>This Month</Text>
+          <View style={styles.totalCardHeader}>
+            <View style={styles.totalCardIconWrap}>
+              <Wallet size={20} color={Colors.primary} strokeWidth={2} />
+            </View>
+            <Text style={styles.totalLabel}>This Month</Text>
+            <Calendar size={16} color="rgba(255,255,255,0.5)" />
+          </View>
           <Text style={styles.totalAmount}>{formatCurrency(monthlyTotal)}</Text>
-          <Text style={styles.totalSubtext}>{monthlyTxns.length} transactions</Text>
+          <View style={styles.totalCardFooter}>
+            <View style={styles.totalMeta}>
+              <TrendingUp size={14} color="rgba(255,255,255,0.6)" />
+              <Text style={styles.totalSubtext}>{monthlyTxns.length} transactions</Text>
+            </View>
+          </View>
         </View>
 
         {/* Chart toggle + chart */}
-        <View style={styles.chartToggleRow}>
-          <TouchableOpacity
-            style={[styles.toggleBtn, chartType === 'bar' && styles.toggleBtnActive]}
-            onPress={() => setChartType('bar')}
-          >
-            <Text style={[styles.toggleText, chartType === 'bar' && styles.toggleTextActive]}>
-              Weekly
-            </Text>
-          </TouchableOpacity>
-          <TouchableOpacity
-            style={[styles.toggleBtn, chartType === 'pie' && styles.toggleBtnActive]}
-            onPress={() => setChartType('pie')}
-          >
-            <Text style={[styles.toggleText, chartType === 'pie' && styles.toggleTextActive]}>
-              Category
-            </Text>
-          </TouchableOpacity>
+        <View style={styles.chartSection}>
+          <View style={styles.chartToggleRow}>
+            <TouchableOpacity
+              style={[styles.toggleBtn, chartType === 'bar' && styles.toggleBtnActive]}
+              onPress={() => setChartType('bar')}
+              activeOpacity={0.7}
+            >
+              <Text style={[styles.toggleText, chartType === 'bar' && styles.toggleTextActive]}>
+                Weekly
+              </Text>
+            </TouchableOpacity>
+            <TouchableOpacity
+              style={[styles.toggleBtn, chartType === 'pie' && styles.toggleBtnActive]}
+              onPress={() => setChartType('pie')}
+              activeOpacity={0.7}
+            >
+              <Text style={[styles.toggleText, chartType === 'pie' && styles.toggleTextActive]}>
+                Category
+              </Text>
+            </TouchableOpacity>
+          </View>
+          <SummaryChart transactions={monthlyTxns} chartType={chartType} />
         </View>
-        <SummaryChart transactions={monthlyTxns} chartType={chartType} />
 
         {/* Insights */}
         <InsightCard insights={insights} />
@@ -135,11 +165,19 @@ export default function HomeScreen() {
         <FilterBar activeCategory={activeTab} onCategoryChange={setActiveTab} />
 
         {/* Recent transactions */}
-        <Text style={styles.sectionTitle}>Recent Transactions</Text>
+        <View style={styles.sectionHeader}>
+          <Text style={styles.sectionTitle}>Recent Transactions</Text>
+          {filtered.length > 10 && (
+            <ArrowUpRight size={16} color={Colors.foregroundMuted} />
+          )}
+        </View>
         {isLoading ? (
-          <ActivityIndicator size="large" color="#6C5CE7" style={styles.loader} />
+          <ActivityIndicator size="large" color={Colors.primary} style={styles.loader} />
         ) : filtered.length === 0 ? (
           <View style={styles.emptyState}>
+            <View style={styles.emptyIconWrap}>
+              <Inbox size={32} color={Colors.foregroundMuted} />
+            </View>
             <Text style={styles.emptyText}>No transactions yet</Text>
             <Text style={styles.emptySubtext}>
               UPI payments will appear here automatically
@@ -158,104 +196,154 @@ export default function HomeScreen() {
 const styles = StyleSheet.create({
   safeArea: {
     flex: 1,
-    backgroundColor: '#F8F9FA',
+    backgroundColor: Colors.background,
   },
   scrollView: {
     flex: 1,
   },
   scrollContent: {
-    padding: 16,
+    padding: Spacing.lg,
     paddingBottom: 40,
   },
   headerRow: {
     flexDirection: 'row',
     justifyContent: 'space-between',
     alignItems: 'center',
-    marginBottom: 16,
+    marginBottom: Spacing.xl,
   },
   greeting: {
-    fontSize: 24,
-    fontWeight: '700',
-    color: '#2D3436',
+    fontSize: FontSize.xxl,
+    fontWeight: FontWeight.bold,
+    color: Colors.foreground,
+  },
+  greetingSub: {
+    fontSize: FontSize.sm,
+    color: Colors.foregroundMuted,
+    marginTop: 2,
   },
   syncButton: {
-    backgroundColor: '#6C5CE7',
-    paddingHorizontal: 16,
-    paddingVertical: 8,
-    borderRadius: 20,
+    backgroundColor: Colors.primary,
+    paddingHorizontal: Spacing.md,
+    paddingVertical: Spacing.sm,
+    borderRadius: Radius.lg,
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 6,
   },
   syncButtonActive: {
-    backgroundColor: '#A29BFE',
+    backgroundColor: Colors.primaryDark,
   },
   syncButtonText: {
-    color: '#FFF',
-    fontSize: 13,
-    fontWeight: '600',
+    color: Colors.surface,
+    fontSize: FontSize.sm,
+    fontWeight: FontWeight.semibold,
   },
   totalCard: {
-    backgroundColor: '#6C5CE7',
-    borderRadius: 16,
-    padding: 20,
-    marginBottom: 16,
+    backgroundColor: Colors.foreground,
+    borderRadius: Radius.lg,
+    padding: Spacing.xl,
+    marginBottom: Spacing.xl,
+  },
+  totalCardHeader: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: Spacing.sm,
+    marginBottom: Spacing.sm,
+  },
+  totalCardIconWrap: {
+    width: 32,
+    height: 32,
+    borderRadius: Radius.sm,
+    backgroundColor: 'rgba(245, 158, 11, 0.15)',
+    justifyContent: 'center',
+    alignItems: 'center',
   },
   totalLabel: {
-    fontSize: 14,
-    color: 'rgba(255,255,255,0.7)',
-    marginBottom: 4,
+    fontSize: FontSize.sm,
+    color: 'rgba(255,255,255,0.6)',
+    flex: 1,
   },
   totalAmount: {
-    fontSize: 32,
-    fontWeight: '700',
-    color: '#FFF',
+    fontSize: FontSize.hero,
+    fontWeight: FontWeight.bold,
+    color: Colors.surface,
+    marginBottom: Spacing.md,
+    letterSpacing: -0.5,
+  },
+  totalCardFooter: {
+    flexDirection: 'row',
+    justifyContent: 'space-between',
+    alignItems: 'center',
+  },
+  totalMeta: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 6,
   },
   totalSubtext: {
-    fontSize: 13,
+    fontSize: FontSize.sm,
     color: 'rgba(255,255,255,0.6)',
-    marginTop: 4,
+  },
+  chartSection: {
+    marginBottom: Spacing.lg,
   },
   chartToggleRow: {
     flexDirection: 'row',
-    marginBottom: 8,
-    gap: 8,
+    marginBottom: Spacing.sm,
+    gap: Spacing.sm,
   },
   toggleBtn: {
-    paddingHorizontal: 14,
-    paddingVertical: 6,
-    borderRadius: 16,
-    backgroundColor: '#F0F0F0',
+    paddingHorizontal: Spacing.lg,
+    paddingVertical: Spacing.sm + 2,
+    borderRadius: Radius.full,
+    backgroundColor: Colors.surfaceVariant,
   },
   toggleBtnActive: {
-    backgroundColor: '#6C5CE7',
+    backgroundColor: Colors.primary,
   },
   toggleText: {
-    fontSize: 13,
-    fontWeight: '500',
-    color: '#636E72',
+    fontSize: FontSize.sm,
+    fontWeight: FontWeight.medium,
+    color: Colors.foregroundSecondary,
   },
   toggleTextActive: {
-    color: '#FFF',
+    color: Colors.surface,
+  },
+  sectionHeader: {
+    flexDirection: 'row',
+    justifyContent: 'space-between',
+    alignItems: 'center',
+    marginBottom: Spacing.sm,
   },
   sectionTitle: {
-    fontSize: 18,
-    fontWeight: '600',
-    color: '#2D3436',
-    marginBottom: 8,
+    fontSize: FontSize.lg,
+    fontWeight: FontWeight.semibold,
+    color: Colors.foreground,
   },
   loader: {
     paddingVertical: 40,
   },
   emptyState: {
     alignItems: 'center',
-    paddingVertical: 40,
+    paddingVertical: Spacing.xxxl,
+  },
+  emptyIconWrap: {
+    width: 64,
+    height: 64,
+    borderRadius: Radius.xl,
+    backgroundColor: Colors.surfaceVariant,
+    justifyContent: 'center',
+    alignItems: 'center',
+    marginBottom: Spacing.md,
   },
   emptyText: {
-    fontSize: 16,
-    color: '#B2BEC3',
-    fontWeight: '500',
+    fontSize: FontSize.md,
+    color: Colors.foregroundSecondary,
+    fontWeight: FontWeight.medium,
   },
   emptySubtext: {
-    fontSize: 13,
-    color: '#DFE6E9',
-    marginTop: 4,
+    fontSize: FontSize.sm,
+    color: Colors.foregroundMuted,
+    marginTop: Spacing.xs,
   },
 });

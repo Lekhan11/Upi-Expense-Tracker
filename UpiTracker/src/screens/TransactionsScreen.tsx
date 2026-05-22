@@ -9,6 +9,8 @@ import {
   ActivityIndicator,
 } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
+import { Search, Inbox, Trash2 } from 'lucide-react-native';
+import { Colors, Spacing, Radius, FontSize, FontWeight } from '../theme';
 import { useTransactionStore } from '../store/useTransactionStore';
 import { TransactionCard } from '../components/TransactionCard';
 import { FilterBar } from '../components/FilterBar';
@@ -40,6 +42,7 @@ export default function TransactionsScreen() {
             <Text style={styles.summaryLabel}>Total</Text>
             <Text style={styles.summaryValue}>{formatCurrency(total)}</Text>
           </View>
+          <View style={styles.summaryDivider} />
           <View style={styles.summaryItem}>
             <Text style={styles.summaryLabel}>Count</Text>
             <Text style={styles.summaryValue}>{filtered.length}</Text>
@@ -51,7 +54,7 @@ export default function TransactionsScreen() {
 
         {/* List */}
         {isLoading ? (
-          <ActivityIndicator size="large" color="#6C5CE7" style={styles.loader} />
+          <ActivityIndicator size="large" color={Colors.primary} style={styles.loader} />
         ) : (
           <FlatList
             data={filtered}
@@ -74,17 +77,21 @@ export default function TransactionsScreen() {
                   await loadTransactions();
                   setRefreshing(false);
                 }}
+                tintColor={Colors.primary}
               />
             }
             ListEmptyComponent={
               <View style={styles.emptyState}>
+                <View style={styles.emptyIconWrap}>
+                  <Inbox size={32} color={Colors.foregroundMuted} />
+                </View>
                 <Text style={styles.emptyText}>No transactions found</Text>
                 <Text style={styles.emptySubtext}>
                   Long-press a transaction to delete it
                 </Text>
               </View>
             }
-            ItemSeparatorComponent={() => <View style={{ height: 0 }} />}
+            ItemSeparatorComponent={() => <View style={{ height: Spacing.sm }} />}
           />
         )}
       </View>
@@ -95,37 +102,45 @@ export default function TransactionsScreen() {
 const styles = StyleSheet.create({
   safeArea: {
     flex: 1,
-    backgroundColor: '#F8F9FA',
+    backgroundColor: Colors.background,
   },
   container: {
     flex: 1,
-    padding: 16,
+    padding: Spacing.lg,
   },
   summaryStrip: {
     flexDirection: 'row',
-    backgroundColor: '#FFF',
-    borderRadius: 12,
-    padding: 16,
-    marginBottom: 8,
+    backgroundColor: Colors.surface,
+    borderRadius: Radius.lg,
+    padding: Spacing.lg,
+    marginBottom: Spacing.sm,
     shadowColor: '#000',
     shadowOffset: { width: 0, height: 1 },
     shadowOpacity: 0.05,
-    shadowRadius: 3,
+    shadowRadius: 4,
     elevation: 2,
   },
   summaryItem: {
     flex: 1,
     alignItems: 'center',
   },
+  summaryDivider: {
+    width: 1,
+    backgroundColor: Colors.border,
+    marginHorizontal: Spacing.md,
+  },
   summaryLabel: {
-    fontSize: 12,
-    color: '#B2BEC3',
-    marginBottom: 4,
+    fontSize: FontSize.xs,
+    color: Colors.foregroundMuted,
+    marginBottom: 2,
+    fontWeight: FontWeight.medium,
+    textTransform: 'uppercase',
+    letterSpacing: 0.5,
   },
   summaryValue: {
-    fontSize: 20,
-    fontWeight: '700',
-    color: '#2D3436',
+    fontSize: FontSize.xl,
+    fontWeight: FontWeight.bold,
+    color: Colors.foreground,
   },
   loader: {
     paddingVertical: 40,
@@ -134,14 +149,23 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     paddingVertical: 60,
   },
+  emptyIconWrap: {
+    width: 64,
+    height: 64,
+    borderRadius: Radius.xl,
+    backgroundColor: Colors.surfaceVariant,
+    justifyContent: 'center',
+    alignItems: 'center',
+    marginBottom: Spacing.md,
+  },
   emptyText: {
-    fontSize: 16,
-    color: '#B2BEC3',
-    fontWeight: '500',
+    fontSize: FontSize.md,
+    color: Colors.foregroundSecondary,
+    fontWeight: FontWeight.medium,
   },
   emptySubtext: {
-    fontSize: 13,
-    color: '#DFE6E9',
-    marginTop: 4,
+    fontSize: FontSize.sm,
+    color: Colors.foregroundMuted,
+    marginTop: Spacing.xs,
   },
 });

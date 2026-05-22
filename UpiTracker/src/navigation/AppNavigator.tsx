@@ -2,8 +2,10 @@ import React from 'react';
 import { Text } from 'react-native';
 import { createNativeStackNavigator } from '@react-navigation/native-stack';
 import { createBottomTabNavigator } from '@react-navigation/bottom-tabs';
+import { Home, List, Settings } from 'lucide-react-native';
 
 import { RootStackParamList, TabParamList } from './types';
+import { Colors } from '../theme';
 import HomeScreen from '../screens/HomeScreen';
 import TransactionsScreen from '../screens/TransactionsScreen';
 import SettingsScreen from '../screens/SettingsScreen';
@@ -11,30 +13,40 @@ import SettingsScreen from '../screens/SettingsScreen';
 const Stack = createNativeStackNavigator<RootStackParamList>();
 const Tab = createBottomTabNavigator<TabParamList>();
 
-const tabLabels: Record<string, string> = {
-  Home: '🏠',
-  Transactions: '📋',
-  Settings: '⚙️',
-};
+const ICON_SIZE = 22;
 
 function TabNavigator() {
   return (
     <Tab.Navigator
       screenOptions={({ route }) => ({
-        tabBarIcon: ({ color, size }) => (
-          <Text style={{ fontSize: size - 4 }}>{tabLabels[route.name]}</Text>
-        ),
-        tabBarActiveTintColor: '#6C5CE7',
-        tabBarInactiveTintColor: '#B2BEC3',
-        tabBarStyle: {
-          paddingBottom: 4,
-          height: 60,
-          borderTopColor: '#E8E8E8',
+        tabBarIcon: ({ color, focused }) => {
+          switch (route.name) {
+            case 'Home':
+              return <Home size={ICON_SIZE} color={color} strokeWidth={focused ? 2.5 : 1.8} />;
+            case 'Transactions':
+              return <List size={ICON_SIZE} color={color} strokeWidth={focused ? 2.5 : 1.8} />;
+            case 'Settings':
+              return <Settings size={ICON_SIZE} color={color} strokeWidth={focused ? 2.5 : 1.8} />;
+            default:
+              return null;
+          }
         },
-        tabBarLabelStyle: { fontSize: 12 },
-        headerStyle: { backgroundColor: '#6C5CE7' },
-        headerTintColor: '#FFF',
+        tabBarActiveTintColor: Colors.primary,
+        tabBarInactiveTintColor: Colors.foregroundMuted,
+        tabBarStyle: {
+          backgroundColor: Colors.surface,
+          borderTopColor: Colors.border,
+          height: 60,
+          paddingBottom: 4,
+        },
+        tabBarLabelStyle: {
+          fontSize: 11,
+          fontWeight: '500',
+        },
+        headerStyle: { backgroundColor: Colors.surface },
+        headerTintColor: Colors.foreground,
         headerShadowVisible: false,
+        headerTitleStyle: { fontWeight: '600' },
       })}
     >
       <Tab.Screen
@@ -60,9 +72,10 @@ export function AppNavigator() {
   return (
     <Stack.Navigator
       screenOptions={{
-        headerStyle: { backgroundColor: '#6C5CE7' },
-        headerTintColor: '#FFF',
+        headerStyle: { backgroundColor: Colors.surface },
+        headerTintColor: Colors.foreground,
         headerShadowVisible: false,
+        headerTitleStyle: { fontWeight: '600' },
       }}
     >
       <Stack.Screen

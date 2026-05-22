@@ -1,5 +1,5 @@
 import { create } from 'zustand';
-import { Transaction, TransactionFilter, Summary, Category } from '../types';
+import { Transaction, TransactionFilter, Summary, SyncResult, Category } from '../types';
 import { storage } from '../services/storage';
 import { categorize } from '../utils/categorizer';
 

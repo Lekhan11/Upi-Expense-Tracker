@@ -40,10 +40,19 @@ export function categorize(text: string, receiver: string): Category {
 }
 
 export const CATEGORY_COLORS: Record<Category, string> = {
-  Food: '#FF6384',
-  Travel: '#36A2EB',
-  Bills: '#FFCE56',
-  Shopping: '#4BC0C0',
-  Entertainment: '#9966FF',
-  Others: '#C9CBCF',
+  Food: '#EF4444',
+  Travel: '#3B82F6',
+  Bills: '#F59E0B',
+  Shopping: '#8B5CF6',
+  Entertainment: '#EC4899',
+  Others: '#94A3B8',
+};
+
+export const CATEGORY_ICONS: Record<Category, string> = {
+  Food: 'utensils',
+  Travel: 'car',
+  Bills: 'receipt',
+  Shopping: 'shopping-bag',
+  Entertainment: 'film',
+  Others: 'more-horizontal',
 };

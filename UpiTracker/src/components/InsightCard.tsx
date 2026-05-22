@@ -1,5 +1,7 @@
 import React from 'react';
 import { View, Text, StyleSheet } from 'react-native';
+import { Lightbulb } from 'lucide-react-native';
+import { Colors, Spacing, Radius, FontSize, FontWeight } from '../theme';
 
 interface Props {
   insights: string[];
@@ -10,7 +12,10 @@ export function InsightCard({ insights }: Props) {
 
   return (
     <View style={styles.container}>
-      <Text style={styles.title}>Insights</Text>
+      <View style={styles.header}>
+        <Lightbulb size={20} color={Colors.warning} />
+        <Text style={styles.title}>Insights</Text>
+      </View>
       {insights.map((insight, i) => (
         <View key={i} style={styles.insightRow}>
           <View style={styles.bullet} />
@@ -23,38 +28,43 @@ export function InsightCard({ insights }: Props) {
 
 const styles = StyleSheet.create({
   container: {
-    backgroundColor: '#FFF',
-    borderRadius: 12,
-    padding: 16,
-    marginBottom: 16,
+    backgroundColor: Colors.surface,
+    borderRadius: Radius.md,
+    padding: Spacing.lg,
+    marginBottom: Spacing.lg,
     shadowColor: '#000',
     shadowOffset: { width: 0, height: 1 },
-    shadowOpacity: 0.05,
-    shadowRadius: 3,
+    shadowOpacity: 0.04,
+    shadowRadius: 4,
     elevation: 2,
   },
+  header: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: Spacing.sm,
+    marginBottom: Spacing.md,
+  },
   title: {
-    fontSize: 16,
-    fontWeight: '600',
-    color: '#2D3436',
-    marginBottom: 10,
+    fontSize: FontSize.md,
+    fontWeight: FontWeight.semibold,
+    color: Colors.foreground,
   },
   insightRow: {
     flexDirection: 'row',
     alignItems: 'flex-start',
-    marginBottom: 6,
+    marginBottom: Spacing.sm,
   },
   bullet: {
     width: 6,
     height: 6,
     borderRadius: 3,
-    backgroundColor: '#6C5CE7',
+    backgroundColor: Colors.primary,
     marginTop: 6,
-    marginRight: 8,
+    marginRight: Spacing.md,
   },
   insightText: {
-    fontSize: 13,
-    color: '#636E72',
+    fontSize: FontSize.sm,
+    color: Colors.foregroundSecondary,
     flex: 1,
   },
 });

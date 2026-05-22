@@ -1,6 +1,7 @@
 import React from 'react';
-import { View, Text, TouchableOpacity, StyleSheet, ScrollView } from 'react-native';
+import { View, Text, TouchableOpacity, ScrollView, StyleSheet } from 'react-native';
 import { Category } from '../types';
+import { Colors, Spacing, Radius, FontSize, FontWeight } from '../theme';
 
 interface Props {
   activeCategory: Category | 'All';
@@ -19,6 +20,7 @@ export function FilterBar({ activeCategory, onCategoryChange }: Props) {
           key={cat}
           style={[styles.chip, activeCategory === cat && styles.chipActive]}
           onPress={() => onCategoryChange(cat)}
+          activeOpacity={0.7}
         >
           <Text style={[styles.chipText, activeCategory === cat && styles.chipTextActive]}>
             {cat}
@@ -31,26 +33,26 @@ export function FilterBar({ activeCategory, onCategoryChange }: Props) {
 
 const styles = StyleSheet.create({
   container: {
-    flexDirection: 'row',
-    paddingVertical: 8,
-    marginBottom: 8,
+    paddingVertical: Spacing.sm,
+    marginBottom: Spacing.sm,
   },
   chip: {
-    paddingHorizontal: 16,
-    paddingVertical: 8,
-    borderRadius: 20,
-    backgroundColor: '#F0F0F0',
-    marginRight: 8,
+    paddingHorizontal: Spacing.lg,
+    paddingVertical: Spacing.sm + 2,
+    borderRadius: Radius.full,
+    backgroundColor: Colors.surfaceVariant,
+    marginRight: Spacing.sm,
   },
   chipActive: {
-    backgroundColor: '#6C5CE7',
+    backgroundColor: Colors.primary,
   },
   chipText: {
-    fontSize: 13,
-    fontWeight: '500',
-    color: '#636E72',
+    fontSize: FontSize.sm,
+    fontWeight: FontWeight.medium,
+    color: Colors.foregroundSecondary,
   },
   chipTextActive: {
-    color: '#FFF',
+    color: Colors.surface,
+    fontWeight: FontWeight.semibold,
   },
 });

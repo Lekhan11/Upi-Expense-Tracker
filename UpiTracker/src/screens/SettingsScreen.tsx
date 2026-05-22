@@ -8,13 +8,23 @@ import {
   ActivityIndicator,
 } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
+import {
+  Mail,
+  Bell,
+  Trash2,
+  Database,
+  Info,
+  ChevronRight,
+  Shield,
+  Smartphone,
+} from 'lucide-react-native';
+import { Colors, Spacing, Radius, FontSize, FontWeight } from '../theme';
 import { storage } from '../services/storage';
 import { permissionsService } from '../services/permissions';
 import { useTransactionStore } from '../store/useTransactionStore';
 
 export default function SettingsScreen() {
   const [smsGranted, setSmsGranted] = useState<boolean | null>(null);
-  const [notifGranted, setNotifGranted] = useState<boolean | null>(null);
   const [checking, setChecking] = useState(true);
   const { transactions } = useTransactionStore();
 
@@ -22,7 +32,6 @@ export default function SettingsScreen() {
     setChecking(true);
     const status = await permissionsService.checkAll();
     setSmsGranted(status.sms);
-    setNotifGranted(status.notification);
     setChecking(false);
   }, []);
 
@@ -30,7 +39,6 @@ export default function SettingsScreen() {
     checkStatus();
   }, [checkStatus]);
 
-  // Re-check when screen comes back into focus (user returning from settings)
   useEffect(() => {
     const subscription = require('react-native').AppState.addEventListener(
       'change',
@@ -50,9 +58,11 @@ export default function SettingsScreen() {
   };
 
   const handleRequestNotification = async () => {
-    await permissionsService.requestNotification();
-    // User needs to enable in settings, then we re-check on return
-    setNotifGranted(false);
+    Alert.alert(
+      'Notification Listener',
+      'Enable notification access in Settings > Apps > UPI Expense Tracker > Notifications to capture GPay, PhonePe, and Paytm payments.',
+      [{ text: 'OK', style: 'default' }]
+    );
   };
 
   const handleClearData = () => {
@@ -75,6 +85,7 @@ export default function SettingsScreen() {
   };
 
   const renderPermissionRow = (
+    icon: React.ReactNode,
     label: string,
     description: string,
     granted: boolean | null,
@@ -82,6 +93,9 @@ export default function SettingsScreen() {
   ) => (
     <View>
       <View style={styles.settingRow}>
+        <View style={styles.settingIconWrap}>
+          {icon}
+        </View>
         <View style={styles.settingInfo}>
           <Text style={styles.settingLabel}>{label}</Text>
           <Text style={styles.settingDesc}>{description}</Text>
@@ -89,9 +103,10 @@ export default function SettingsScreen() {
         <TouchableOpacity
           style={[styles.permBadge, granted && styles.permBadgeGranted]}
           onPress={onRequest}
+          activeOpacity={0.7}
         >
           {checking ? (
-            <ActivityIndicator size="small" color="#6C5CE7" />
+            <ActivityIndicator size="small" color={Colors.primary} />
           ) : (
             <Text style={[styles.permText, granted && styles.permTextGranted]}>
               {granted === null ? '...' : granted ? 'On' : 'Off'}
@@ -114,6 +129,7 @@ export default function SettingsScreen() {
         <Text style={styles.sectionTitle}>Permissions</Text>
         <View style={styles.card}>
           {renderPermissionRow(
+            <Mail size={18} color={Colors.info} />,
             'SMS Reading',
             'Detect UPI payments from bank SMS',
             smsGranted,
@@ -121,9 +137,10 @@ export default function SettingsScreen() {
           )}
           <View style={styles.divider} />
           {renderPermissionRow(
+            <Bell size={18} color={Colors.accent} />,
             'Notification Listener',
             'Capture GPay, PhonePe, Paytm payments',
-            notifGranted,
+            false,
             handleRequestNotification,
           )}
         </View>
@@ -132,11 +149,15 @@ export default function SettingsScreen() {
         <Text style={styles.sectionTitle}>Data</Text>
         <View style={styles.card}>
           <View style={styles.statRow}>
+            <View style={styles.statIconWrap}>
+              <Database size={16} color={Colors.primary} />
+            </View>
             <Text style={styles.statLabel}>Local transactions</Text>
             <Text style={styles.statValue}>{transactions.length}</Text>
           </View>
           <View style={styles.divider} />
-          <TouchableOpacity style={styles.dangerButton} onPress={handleClearData}>
+          <TouchableOpacity style={styles.dangerButton} onPress={handleClearData} activeOpacity={0.8}>
+            <Trash2 size={16} color={Colors.destructive} />
             <Text style={styles.dangerButtonText}>Clear All Data</Text>
           </TouchableOpacity>
         </View>
@@ -144,16 +165,26 @@ export default function SettingsScreen() {
         {/* Supported apps */}
         <Text style={styles.sectionTitle}>Supported Apps</Text>
         <View style={styles.card}>
-          {['GPay', 'PhonePe', 'Paytm', 'SBI', 'HDFC', 'ICICI', 'Axis'].map((app) => (
-            <View key={app} style={styles.appRow}>
-              <View style={styles.appDot} />
-              <Text style={styles.appName}>{app}</Text>
+          {[
+            { name: 'GPay', color: '#4285F4' },
+            { name: 'PhonePe', color: '#5F259F' },
+            { name: 'Paytm', color: '#00BAF2' },
+            { name: 'SBI', color: '#1A237E' },
+            { name: 'HDFC', color: '#004B87' },
+            { name: 'ICICI', color: '#F37921' },
+            { name: 'Axis', color: '#800040' },
+          ].map((app) => (
+            <View key={app.name} style={styles.appRow}>
+              <Smartphone size={14} color={app.color} />
+              <Text style={styles.appName}>{app.name}</Text>
+              <ChevronRight size={14} color={Colors.foregroundMuted} />
             </View>
           ))}
         </View>
 
         {/* About */}
         <View style={styles.aboutCard}>
+          <Info size={14} color={Colors.foregroundMuted} />
           <Text style={styles.aboutText}>UPI Expense Tracker v1.0.0</Text>
           <Text style={styles.aboutSubtext}>
             Auto-detect UPI expenses from SMS & notifications
@@ -167,137 +198,151 @@ export default function SettingsScreen() {
 const styles = StyleSheet.create({
   safeArea: {
     flex: 1,
-    backgroundColor: '#F8F9FA',
+    backgroundColor: Colors.background,
   },
   container: {
     flex: 1,
-    padding: 16,
+    padding: Spacing.lg,
   },
   sectionTitle: {
-    fontSize: 16,
-    fontWeight: '600',
-    color: '#2D3436',
-    marginBottom: 8,
-    marginTop: 8,
+    fontSize: FontSize.sm,
+    fontWeight: FontWeight.semibold,
+    color: Colors.foregroundMuted,
+    marginBottom: Spacing.sm,
+    marginTop: Spacing.lg,
+    textTransform: 'uppercase',
+    letterSpacing: 0.5,
   },
   card: {
-    backgroundColor: '#FFF',
-    borderRadius: 12,
-    padding: 16,
-    marginBottom: 8,
+    backgroundColor: Colors.surface,
+    borderRadius: Radius.lg,
+    padding: Spacing.lg,
+    marginBottom: Spacing.sm,
     shadowColor: '#000',
     shadowOffset: { width: 0, height: 1 },
-    shadowOpacity: 0.05,
-    shadowRadius: 3,
+    shadowOpacity: 0.04,
+    shadowRadius: 4,
     elevation: 2,
   },
   settingRow: {
     flexDirection: 'row',
     justifyContent: 'space-between',
     alignItems: 'center',
-    paddingVertical: 4,
+    paddingVertical: Spacing.xs,
+  },
+  settingIconWrap: {
+    width: 36,
+    height: 36,
+    borderRadius: Radius.sm,
+    backgroundColor: Colors.surfaceVariant,
+    justifyContent: 'center',
+    alignItems: 'center',
+    marginRight: Spacing.md,
   },
   settingInfo: {
     flex: 1,
-    marginRight: 12,
+    marginRight: Spacing.md,
   },
   settingLabel: {
-    fontSize: 15,
-    fontWeight: '500',
-    color: '#2D3436',
+    fontSize: FontSize.md,
+    fontWeight: FontWeight.medium,
+    color: Colors.foreground,
   },
   settingDesc: {
-    fontSize: 12,
-    color: '#B2BEC3',
-    marginTop: 2,
+    fontSize: FontSize.xs,
+    color: Colors.foregroundMuted,
+    marginTop: 1,
   },
   permBadge: {
-    backgroundColor: '#FFF0F0',
+    backgroundColor: Colors.destructiveLight,
     paddingHorizontal: 14,
-    paddingVertical: 6,
-    borderRadius: 14,
+    paddingVertical: Spacing.sm,
+    borderRadius: Radius.full,
   },
   permBadgeGranted: {
-    backgroundColor: '#E8FFF0',
+    backgroundColor: Colors.successLight,
   },
   permText: {
-    fontSize: 13,
-    fontWeight: '600',
-    color: '#E74C3C',
+    fontSize: FontSize.sm,
+    fontWeight: FontWeight.semibold,
+    color: Colors.destructive,
   },
   permTextGranted: {
-    color: '#27AE60',
+    color: Colors.success,
   },
   grantLink: {
-    marginTop: 8,
+    marginTop: Spacing.sm,
     alignItems: 'flex-start',
+    paddingLeft: Spacing.lg + Spacing.md,
   },
   grantLinkText: {
-    fontSize: 13,
-    color: '#6C5CE7',
-    fontWeight: '500',
+    fontSize: FontSize.sm,
+    color: Colors.primary,
+    fontWeight: FontWeight.medium,
   },
   divider: {
     height: 1,
-    backgroundColor: '#F0F0F0',
-    marginVertical: 10,
+    backgroundColor: Colors.borderLight,
+    marginVertical: Spacing.md,
   },
   statRow: {
     flexDirection: 'row',
     justifyContent: 'space-between',
     alignItems: 'center',
-    paddingVertical: 4,
+    paddingVertical: Spacing.xs,
+  },
+  statIconWrap: {
+    marginRight: Spacing.sm,
   },
   statLabel: {
-    fontSize: 15,
-    color: '#636E72',
+    fontSize: FontSize.md,
+    color: Colors.foregroundSecondary,
+    flex: 1,
   },
   statValue: {
-    fontSize: 15,
-    fontWeight: '600',
-    color: '#2D3436',
+    fontSize: FontSize.md,
+    fontWeight: FontWeight.bold,
+    color: Colors.foreground,
   },
   dangerButton: {
-    backgroundColor: '#FFF0F0',
-    borderRadius: 8,
-    padding: 12,
+    backgroundColor: Colors.destructiveLight,
+    borderRadius: Radius.sm,
+    padding: Spacing.md,
     alignItems: 'center',
-    marginTop: 4,
+    marginTop: Spacing.xs,
+    flexDirection: 'row',
+    justifyContent: 'center',
+    gap: Spacing.sm,
   },
   dangerButtonText: {
-    color: '#E74C3C',
-    fontSize: 15,
-    fontWeight: '600',
+    color: Colors.destructive,
+    fontSize: FontSize.md,
+    fontWeight: FontWeight.semibold,
   },
   appRow: {
     flexDirection: 'row',
     alignItems: 'center',
-    paddingVertical: 6,
-  },
-  appDot: {
-    width: 8,
-    height: 8,
-    borderRadius: 4,
-    backgroundColor: '#6C5CE7',
-    marginRight: 10,
+    paddingVertical: Spacing.sm,
+    gap: Spacing.sm,
   },
   appName: {
-    fontSize: 14,
-    color: '#2D3436',
+    fontSize: FontSize.md,
+    color: Colors.foreground,
+    flex: 1,
   },
   aboutCard: {
     alignItems: 'center',
-    paddingVertical: 24,
-    marginTop: 16,
+    paddingVertical: Spacing.xxl,
+    marginTop: Spacing.lg,
+    gap: Spacing.sm,
   },
   aboutText: {
-    fontSize: 14,
-    color: '#B2BEC3',
-    fontWeight: '500',
+    fontSize: FontSize.sm,
+    color: Colors.foregroundMuted,
+    fontWeight: FontWeight.medium,
   },
   aboutSubtext: {
-    fontSize: 12,
-    color: '#DFE6E9',
-    marginTop: 4,
+    fontSize: FontSize.xs,
+    color: Colors.foregroundMuted,
   },
 });

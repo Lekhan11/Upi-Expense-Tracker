@@ -9,6 +9,8 @@ import {
   Alert,
 } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
+import { CreditCard, Mail, ShieldCheck, AlertTriangle, ArrowRight } from 'lucide-react-native';
+import { Colors, Spacing, Radius, FontSize, FontWeight } from '../theme';
 import { permissionsService } from '../services/permissions';
 
 interface Props {
@@ -64,7 +66,7 @@ export default function PermissionsScreen({ onComplete }: Props) {
       <ScrollView contentContainerStyle={styles.scrollContent}>
         <View style={styles.header}>
           <View style={styles.iconContainer}>
-            <Text style={styles.icon}>💳</Text>
+            <CreditCard size={36} color={Colors.primary} strokeWidth={1.8} />
           </View>
           <Text style={styles.title}>UPI Expense Tracker</Text>
           <Text style={styles.subtitle}>
@@ -73,13 +75,13 @@ export default function PermissionsScreen({ onComplete }: Props) {
         </View>
 
         {isLoading ? (
-          <ActivityIndicator size="large" color="#6C5CE7" style={styles.loader} />
+          <ActivityIndicator size="large" color={Colors.primary} style={styles.loader} />
         ) : (
           <>
             <View style={styles.card}>
               <View style={styles.cardHeader}>
                 <View style={styles.cardIcon}>
-                  <Text style={styles.cardIconText}>📩</Text>
+                  <Mail size={22} color={Colors.info} strokeWidth={1.8} />
                 </View>
                 <View style={styles.cardTitleSection}>
                   <Text style={styles.cardTitle}>SMS Reading</Text>
@@ -96,6 +98,7 @@ export default function PermissionsScreen({ onComplete }: Props) {
 
               {smsGranted ? (
                 <View style={styles.grantedRow}>
+                  <ShieldCheck size={18} color={Colors.success} />
                   <Text style={styles.grantedText}>SMS permission granted</Text>
                 </View>
               ) : (
@@ -103,9 +106,10 @@ export default function PermissionsScreen({ onComplete }: Props) {
                   style={styles.grantButton}
                   onPress={handleRequestSms}
                   disabled={requestingSms}
+                  activeOpacity={0.8}
                 >
                   {requestingSms ? (
-                    <ActivityIndicator size="small" color="#FFF" />
+                    <ActivityIndicator size="small" color={Colors.surface} />
                   ) : (
                     <Text style={styles.grantButtonText}>Allow SMS Access</Text>
                   )}
@@ -114,7 +118,8 @@ export default function PermissionsScreen({ onComplete }: Props) {
             </View>
 
             {!smsGranted && (
-              <View style={styles.summaryCard}>
+              <View style={styles.warningCard}>
+                <AlertTriangle size={18} color={Colors.warning} />
                 <Text style={styles.warningText}>
                   SMS permission is needed for the app to detect payments automatically.
                 </Text>
@@ -124,10 +129,12 @@ export default function PermissionsScreen({ onComplete }: Props) {
             <TouchableOpacity
               style={[styles.continueButton, smsGranted && styles.continueButtonReady]}
               onPress={handleContinue}
+              activeOpacity={0.8}
             >
               <Text style={styles.continueButtonText}>
                 {smsGranted ? "Let's Go" : 'Continue'}
               </Text>
+              <ArrowRight size={20} color={Colors.surface} />
             </TouchableOpacity>
 
             {!smsGranted && (
@@ -145,54 +152,51 @@ export default function PermissionsScreen({ onComplete }: Props) {
 const styles = StyleSheet.create({
   safeArea: {
     flex: 1,
-    backgroundColor: '#F8F9FA',
+    backgroundColor: Colors.background,
   },
   scrollContent: {
-    padding: 20,
+    padding: Spacing.xl,
     paddingBottom: 40,
   },
   header: {
     alignItems: 'center',
-    marginBottom: 32,
-    marginTop: 20,
+    marginBottom: Spacing.xxxl,
+    marginTop: Spacing.xl,
   },
   iconContainer: {
-    width: 80,
-    height: 80,
-    borderRadius: 40,
-    backgroundColor: '#6C5CE7',
+    width: 72,
+    height: 72,
+    borderRadius: Radius.xl,
+    backgroundColor: Colors.primaryLight,
     justifyContent: 'center',
     alignItems: 'center',
-    marginBottom: 16,
-  },
-  icon: {
-    fontSize: 36,
+    marginBottom: Spacing.lg,
   },
   title: {
-    fontSize: 26,
-    fontWeight: '700',
-    color: '#2D3436',
-    marginBottom: 8,
+    fontSize: FontSize.xxl,
+    fontWeight: FontWeight.bold,
+    color: Colors.foreground,
+    marginBottom: Spacing.sm,
   },
   subtitle: {
-    fontSize: 15,
-    color: '#636E72',
+    fontSize: FontSize.md,
+    color: Colors.foregroundSecondary,
     textAlign: 'center',
     lineHeight: 22,
-    paddingHorizontal: 16,
+    paddingHorizontal: Spacing.xl,
   },
   loader: {
     paddingVertical: 60,
   },
   card: {
-    backgroundColor: '#FFF',
-    borderRadius: 16,
-    padding: 20,
-    marginBottom: 16,
+    backgroundColor: Colors.surface,
+    borderRadius: Radius.lg,
+    padding: Spacing.xl,
+    marginBottom: Spacing.lg,
     shadowColor: '#000',
     shadowOffset: { width: 0, height: 2 },
     shadowOpacity: 0.06,
-    shadowRadius: 4,
+    shadowRadius: 8,
     elevation: 3,
   },
   cardHeader: {
@@ -202,104 +206,110 @@ const styles = StyleSheet.create({
   cardIcon: {
     width: 44,
     height: 44,
-    borderRadius: 12,
-    backgroundColor: '#F0EEFF',
+    borderRadius: Radius.md,
+    backgroundColor: Colors.infoLight,
     justifyContent: 'center',
     alignItems: 'center',
-    marginRight: 14,
-  },
-  cardIconText: {
-    fontSize: 22,
+    marginRight: Spacing.md,
   },
   cardTitleSection: {
     flex: 1,
   },
   cardTitle: {
-    fontSize: 16,
-    fontWeight: '600',
-    color: '#2D3436',
-    marginBottom: 4,
+    fontSize: FontSize.md,
+    fontWeight: FontWeight.semibold,
+    color: Colors.foreground,
+    marginBottom: 2,
   },
   cardDesc: {
-    fontSize: 13,
-    color: '#B2BEC3',
+    fontSize: FontSize.sm,
+    color: Colors.foregroundMuted,
     lineHeight: 18,
   },
   statusBadge: {
-    backgroundColor: '#FFF0F0',
+    backgroundColor: Colors.destructiveLight,
     paddingHorizontal: 10,
     paddingVertical: 4,
-    borderRadius: 12,
-    marginLeft: 8,
+    borderRadius: Radius.full,
+    marginLeft: Spacing.sm,
     marginTop: 2,
   },
   statusBadgeGranted: {
-    backgroundColor: '#E8FFF0',
+    backgroundColor: Colors.successLight,
   },
   statusText: {
     fontSize: 11,
-    fontWeight: '600',
-    color: '#E74C3C',
+    fontWeight: FontWeight.semibold,
+    color: Colors.destructive,
   },
   statusTextGranted: {
-    color: '#27AE60',
+    color: Colors.success,
   },
   grantedRow: {
-    marginTop: 14,
+    marginTop: Spacing.md,
     paddingVertical: 10,
-    backgroundColor: '#F0FFF4',
-    borderRadius: 8,
+    backgroundColor: Colors.successLight,
+    borderRadius: Radius.sm,
     alignItems: 'center',
+    flexDirection: 'row',
+    gap: Spacing.sm,
   },
   grantedText: {
-    fontSize: 14,
-    color: '#27AE60',
-    fontWeight: '500',
+    fontSize: FontSize.md,
+    color: Colors.success,
+    fontWeight: FontWeight.medium,
   },
   grantButton: {
-    marginTop: 14,
-    backgroundColor: '#6C5CE7',
-    borderRadius: 10,
-    paddingVertical: 12,
+    marginTop: Spacing.md,
+    backgroundColor: Colors.primary,
+    borderRadius: Radius.md,
+    paddingVertical: Spacing.md,
     alignItems: 'center',
   },
   grantButtonText: {
-    color: '#FFF',
-    fontSize: 15,
-    fontWeight: '600',
+    color: Colors.surface,
+    fontSize: FontSize.md,
+    fontWeight: FontWeight.semibold,
   },
-  summaryCard: {
-    backgroundColor: '#FFF',
-    borderRadius: 12,
-    padding: 16,
-    marginBottom: 24,
+  warningCard: {
+    backgroundColor: Colors.warningLight,
+    borderRadius: Radius.md,
+    padding: Spacing.lg,
+    marginBottom: Spacing.xl,
+    flexDirection: 'row',
+    gap: Spacing.md,
+    alignItems: 'flex-start',
   },
   warningText: {
-    fontSize: 13,
-    color: '#E67E22',
-    lineHeight: 18,
+    fontSize: FontSize.sm,
+    color: Colors.warning,
+    lineHeight: 20,
+    flex: 1,
   },
   continueButton: {
-    backgroundColor: '#A29BFE',
-    borderRadius: 14,
-    paddingVertical: 16,
+    backgroundColor: Colors.foregroundMuted,
+    borderRadius: Radius.lg,
+    paddingVertical: Spacing.lg,
     alignItems: 'center',
-    marginBottom: 12,
+    marginBottom: Spacing.md,
+    flexDirection: 'row',
+    justifyContent: 'center',
+    gap: Spacing.sm,
   },
   continueButtonReady: {
-    backgroundColor: '#6C5CE7',
+    backgroundColor: Colors.primary,
   },
   continueButtonText: {
-    color: '#FFF',
-    fontSize: 17,
-    fontWeight: '700',
+    color: Colors.surface,
+    fontSize: FontSize.lg,
+    fontWeight: FontWeight.bold,
   },
   skipButton: {
-    paddingVertical: 8,
+    paddingVertical: Spacing.sm,
     alignItems: 'center',
   },
   skipButtonText: {
-    fontSize: 14,
-    color: '#B2BEC3',
+    fontSize: FontSize.md,
+    color: Colors.foregroundMuted,
   },
 });
